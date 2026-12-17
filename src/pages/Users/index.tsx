@@ -10,6 +10,7 @@ import {
   Space,
   Modal,
   Popconfirm,
+  Alert,
   message,
 } from 'antd';
 import {
@@ -17,6 +18,8 @@ import {
   TeamOutlined,
   EditOutlined,
   DeleteOutlined,
+  CopyOutlined,
+  CheckCircleOutlined,
 } from '@ant-design/icons';
 import { useAuth } from '../../contexts/AutoContext';
 import Header from '../../components/Header';
@@ -34,6 +37,13 @@ const Users = () => {
   const [users, setUsers] = useState<UserRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [createError, setCreateError] = useState<string | null>(null);
+  const [createdCreds, setCreatedCreds] = useState<{
+    displayName: string;
+    username: string;
+    password: string;
+  } | null>(null);
+  const [copied, setCopied] = useState(false);
   const [editingUser, setEditingUser] = useState<UserRecord | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
 
@@ -62,6 +72,7 @@ const Users = () => {
 
   const handleCreateUser = async (values: any) => {
     setSubmitting(true);
+    setCreateError(null);
     try {
       await createUser({
         username: values.username.trim(),
@@ -72,13 +83,52 @@ const Users = () => {
         phone: values.phone?.trim() || undefined,
         upiId: values.upiId?.trim() || undefined,
       });
-      message.success(`User "${values.username.trim()}" created successfully!`);
+      setCreatedCreds({
+        displayName: values.displayName.trim(),
+        username: values.username.trim(),
+        password: values.password,
+      });
+      setCopied(false);
       createForm.resetFields();
       fetchUsers();
     } catch (error: any) {
-      message.error(error?.data?.message || 'Failed to create user');
+      let errMsg = error?.data?.message;
+      if (!errMsg && error?.response) {
+        try {
+          const body = await error.response.clone().json();
+          errMsg = body?.message;
+        } catch {
+          // ignore parse failure
+        }
+      }
+      errMsg = errMsg || error?.message || 'Failed to create user';
+      setCreateError(errMsg);
+      message.error(errMsg);
+
+      const lower = errMsg.toLowerCase();
+      if (lower.includes('username')) {
+        createForm.setFields([{ name: 'username', errors: [errMsg] }]);
+      } else if (lower.includes('email')) {
+        createForm.setFields([{ name: 'email', errors: [errMsg] }]);
+      }
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleCopyCredentials = async () => {
+    if (!createdCreds) return;
+    const shareText =
+      `SplitPay Login Credentials for ${createdCreds.displayName}\n` +
+      `URL: ${window.location.origin}/login\n` +
+      `Username: ${createdCreds.username}\n` +
+      `Password: ${createdCreds.password}`;
+    try {
+      await navigator.clipboard.writeText(shareText);
+      setCopied(true);
+      message.success('Credentials copied to clipboard!');
+    } catch {
+      message.error('Failed to copy to clipboard');
     }
   };
 
@@ -256,6 +306,18 @@ const Users = () => {
             <Input placeholder="e.g. rahul@okaxis" />
           </Form.Item>
 
+          {createError && (
+            <Alert
+              type="error"
+              showIcon
+              closable
+              message="Could not create user"
+              description={createError}
+              onClose={() => setCreateError(null)}
+              style={{ marginBottom: 14 }}
+            />
+          )}
+
           <Button type="primary" htmlType="submit" loading={submitting} icon={<UserAddOutlined />} block>
             Create User Credentials
           </Button>
@@ -335,6 +397,49 @@ const Users = () => {
             </Button>
           </Form.Item>
         </Form>
+      </Modal>
+
+      <Modal
+        title={
+          <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <CheckCircleOutlined style={{ color: '#00d4aa' }} />
+            User Created Successfully
+          </span>
+        }
+        open={!!createdCreds}
+        onCancel={() => setCreatedCreds(null)}
+        footer={[
+          <Button
+            key="copy"
+            type="primary"
+            icon={<CopyOutlined />}
+            onClick={handleCopyCredentials}
+          >
+            {copied ? 'Copied!' : 'Copy Username & Password'}
+          </Button>,
+          <Button key="close" onClick={() => setCreatedCreds(null)}>
+            Done
+          </Button>,
+        ]}
+        destroyOnClose
+      >
+        {createdCreds && (
+          <div
+            style={{
+              marginTop: 12,
+              padding: 14,
+              borderRadius: 10,
+              background: 'rgba(255, 255, 255, 0.05)',
+              border: '1px solid rgba(255, 255, 255, 0.1)',
+              lineHeight: 1.8,
+            }}
+          >
+            <div><strong>Name:</strong> {createdCreds.displayName}</div>
+            <div><strong>Username:</strong> <code>{createdCreds.username}</code></div>
+            <div><strong>Password:</strong> <code>{createdCreds.password}</code></div>
+            <div><strong>Login URL:</strong> <code>{window.location.origin}/login</code></div>
+          </div>
+        )}
       </Modal>
     </div>
   );
