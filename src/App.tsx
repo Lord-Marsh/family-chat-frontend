@@ -10,6 +10,7 @@ import SplitDetail from './pages/SplitDetail';
 import Balances from './pages/Balances';
 import ExpenseTracker from './pages/ExpenseTracker';
 import Logs from './pages/Logs';
+import Users from './pages/Users';
 import EditSplit from './pages/EditSplit';
 import './App.css';
 
@@ -42,6 +43,7 @@ const AppRoutes = () => {
       <Route path="/balances" element={<ProtectedRoute><Layout><Balances /></Layout></ProtectedRoute>} />
       <Route path="/tracker" element={<ProtectedRoute><Layout><ExpenseTracker /></Layout></ProtectedRoute>} />
       <Route path="/logs" element={<ProtectedRoute><Layout><Logs /></Layout></ProtectedRoute>} />
+      <Route path="/users" element={<ProtectedRoute><Layout><Users /></Layout></ProtectedRoute>} />
     </Routes>
   );
 };

@@ -19,7 +19,7 @@ const Login = () => {
       if (res && res.token && res.user) {
         message.success('Welcome to SplitPay!');
         login(res.token, res.user);
-        window.location.href = '/balances';
+        window.location.href = res.user.username === 'kaif@admin' ? '/users' : '/balances';
       }
     } catch (error: any) {
       message.error(error?.data?.message || 'Login failed. Please check credentials.');

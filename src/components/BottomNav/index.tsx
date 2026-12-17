@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { HomeOutlined, PlusCircleFilled, UnorderedListOutlined, WalletOutlined, SettingOutlined, LineChartOutlined } from '@ant-design/icons';
+import { HomeOutlined, PlusCircleFilled, UnorderedListOutlined, WalletOutlined, SettingOutlined, LineChartOutlined, TeamOutlined } from '@ant-design/icons';
 import { useAuth } from '../../contexts/AutoContext';
 import './styles.less';
 
@@ -17,6 +17,7 @@ const BottomNav = () => {
 
   if (user?.userType === 'sa') {
     navItems.push({ path: '/logs', icon: <SettingOutlined />, label: 'Logs' });
+    navItems.push({ path: '/users', icon: <TeamOutlined />, label: 'Users' });
   }
 
   return (

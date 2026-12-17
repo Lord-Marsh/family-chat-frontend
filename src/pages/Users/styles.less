@@ -1,0 +1,51 @@
+.users-page {
+  .users-card {
+    padding: 16px;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    margin: 0 0 14px 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+
+    @media (max-width: 600px) {
+      grid-template-columns: 1fr;
+    }
+
+    .ant-form-item {
+      margin-bottom: 8px;
+    }
+  }
+
+  .table-wrapper {
+    .ant-table {
+      background: transparent;
+      color: var(--text-primary);
+
+      .ant-table-thead > tr > th {
+        background: rgba(255, 255, 255, 0.05);
+        color: var(--text-secondary);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      .ant-table-tbody > tr > td {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      }
+
+      .ant-table-tbody > tr:hover > td {
+        background: rgba(255, 255, 255, 0.02);
+      }
+    }
+  }
+}
